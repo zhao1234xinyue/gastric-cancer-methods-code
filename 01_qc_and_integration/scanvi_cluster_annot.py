@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")
 sc.settings.verbosity = 2
 
-BASE = "/public/home/wangliang1_yc/Gastric-Cancer-single/好用的scRNA数据/scRNA_snRNA/batch_benchmark"
+BASE = "/public/home/HPC_USER/Gastric-Cancer-single/好用的scRNA数据/scRNA_snRNA/batch_benchmark"
 SRC  = f"{BASE}/results/scVI_raw.h5ad"
-OUT  = "/public/home/wangliang1_yc/scanvi_cluster_annot_out"
+OUT  = "/public/home/HPC_USER/scanvi_cluster_annot_out"
 os.makedirs(OUT, exist_ok=True)
 RES_GRID = [0.2, 0.4, 0.6, 0.8, 1.0]
 FINAL_RES = 0.6
