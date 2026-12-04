@@ -1,0 +1,52 @@
+﻿section	local_path	source_path	status	note
+00_methods_document_scripts	00_methods_document_scripts/_apply_final_fixes.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_inspect_docx_runs.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_revise_methods_ng.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_verify_methods_ng.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_update_methods_markers.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_verify_marker_update.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_strict_nature_revision.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_verify_strict_revision.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_revise_monocle_methods.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_revise_methods_v3.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/_verify_methods_v3.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
+00_methods_document_scripts	00_methods_document_scripts/md_to_methods_html.py	workspace	included	Methods 文档格式转换辅助脚本，非分析脚本
+01_qc_and_integration	01_qc_and_integration/run_scDblFinder.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/run_scDblFinder.R	included	scDblFinder 双细胞检测
+01_qc_and_integration	01_qc_and_integration/mast_decontx.R	/home/argo/谷雨26暑假任务/Immune/MAST/mast_decontx.R	included	DecontX 环境 RNA 去污染主流程
+01_qc_and_integration	01_qc_and_integration/stage1_qc.R	/home/argo/谷雨26暑假任务/new_data/stage1_qc.R	included	早期 QC 脚本
+01_qc_and_integration	01_qc_and_integration/build_integrated_filtered.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/build_integrated_filtered.R	included	整合后过滤对象构建
+01_qc_and_integration	01_qc_and_integration/scanvi_cluster_annot.py	workspace/_src_scanvi_probe	included	脚本注释显示使用 scVI 无监督 X_emb 重命名为 X_scanvi；Methods 当前写 scANVI，需确认口径
+02_clustering_annotation_composition	02_clustering_annotation_composition/epi_pipeline_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/pipeline_v24.R	included	上皮细胞注释主流程版本 v24
+02_clustering_annotation_composition	02_clustering_annotation_composition/epi_finalize_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/finalize_v24.R	included	上皮细胞注释定稿辅助流程
+02_clustering_annotation_composition	02_clustering_annotation_composition/robust_stats_snRNA6.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/robust_stats_snRNA6.R	included	snRNA 细胞比例稳健统计
+02_clustering_annotation_composition	02_clustering_annotation_composition/robust_stats_noAdj.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/robust_stats_noAdj.R	included	未校正 Adjacent normal 的稳健统计
+02_clustering_annotation_composition	02_clustering_annotation_composition/s65_marker_bubble_newpanel.R	workspace/_src_bubble	included	主亚群 marker 气泡图新 panel
+02_clustering_annotation_composition	02_clustering_annotation_composition/s66_candidate_markers.R	workspace/_src_bubble	included	GMC/PMC 候选 marker 筛选
+02_clustering_annotation_composition	02_clustering_annotation_composition/s67_marker_bubble_final.R	workspace/_src_bubble	included	气泡图最终版绘制流程
+02_clustering_annotation_composition	02_clustering_annotation_composition/s68_trim_markers.R	workspace/_src_bubble	included	v15 精简 marker panel 与 Methods 对齐
+03_infercnv	03_infercnv/agc_infercnv.R	/home/argo/agc_infercnv.R	included	AGC PMC inferCNV 主脚本
+03_infercnv	03_infercnv/agc_cnv_burden.R	/home/argo/agc_cnv_burden.R	included	scRNA CNV burden 计算
+03_infercnv	03_infercnv/agc_cnv_burden_sn.R	/home/argo/agc_cnv_burden_sn.R	included	snRNA CNV burden 计算
+03_infercnv	03_infercnv/v6_reannot_figures.R	/home/argo/v6_reannot_figures.R	included	CNV 阳性细胞重标注为 Cancer cell 并生成 v6
+03_infercnv	03_infercnv/epitheanno.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epitheanno.R	included	早期上皮 inferCNV 主脚本；当前 Methods 与该脚本设置不完全一致
+04_cytotrace2	04_cytotrace2/cytotrace2_v2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/cytotrace2_v2.R	included	CytoTRACE2 主流程 v2
+04_cytotrace2	04_cytotrace2/snRNA_redo_CT2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/snRNA_redo_CT2.R	included	snRNA CytoTRACE2 重跑
+04_cytotrace2	04_cytotrace2/plot_cytotrace2_v4.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/plot_cytotrace2_v4.R	included	CytoTRACE2 结果绘图
+05_trajectory	05_trajectory/monocle2_fix_fast.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/monocle2_fix_fast.R	included	Monocle2 主流程
+05_trajectory	05_trajectory/export_for_monocle2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/export_for_monocle2.R	included	Monocle2 输入导出
+05_trajectory	05_trajectory/gene_trends.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/gene_trends.R	included	拟时间基因趋势分析
+05_trajectory	05_trajectory/branch_heatmap_enrich.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/branch_heatmap_enrich.R	included	BEAM/分支基因相关富集
+05_trajectory	05_trajectory/slingshot_final.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/slingshot_final.R	included	Slingshot 主流程
+05_trajectory	05_trajectory/run_slingshot_fix.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/run_slingshot_fix.R	included	Slingshot 修正运行脚本
+06_hdwgcna	06_hdwgcna/.gitkeep	none	placeholder	未检索到可归档 hdWGCNA 分析脚本；仅见结果目录
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_config.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/config.R	included	triMean CellChat 配置
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_run_cellchat.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/run_cellchat.R	included	triMean CellChat 运行脚本
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_01_analysis.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/01_analysis.R	included	CellChat 分析模块
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_02_plots.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/02_plots.R	included	CellChat 绘图模块
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_03_report.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/03_report.R	included	CellChat 报告表模块
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_utils.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/utils.R	included	CellChat 工具函数
+07_cellchat_nichenet	07_cellchat_nichenet/cellchat_mast_stage.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/cellchat_mast_stage.R	included	MAST–上皮分阶段 CellChat 分析
+07_cellchat_nichenet	07_cellchat_nichenet/nichenet_mast_stage.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/nichenet_mast_stage.R	included	MAST–上皮分阶段 NicheNet 分析
+07_cellchat_nichenet	07_cellchat_nichenet/nichenet_mast_rerun_one.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/nichenet_mast_rerun_one.R	included	NicheNet 单轴重跑脚本
+08_lr_tf_target	08_lr_tf_target/.gitkeep	none	placeholder	未检索到独立 LR–TF–target 建模脚本；Methods 中四种机器学习模型需补充脚本来源
+09_statistics_reproducibility	09_statistics_reproducibility/make_stats_summary.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/make_stats_summary.R	included	统计汇总脚本
