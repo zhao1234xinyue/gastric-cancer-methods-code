@@ -14,7 +14,7 @@
 01_qc_and_integration	01_qc_and_integration/run_scDblFinder.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/run_scDblFinder.R	included	scDblFinder 双细胞检测
 01_qc_and_integration	01_qc_and_integration/mast_decontx.R	/home/argo/谷雨26暑假任务/Immune/MAST/mast_decontx.R	included	DecontX 环境 RNA 去污染主流程
 01_qc_and_integration	01_qc_and_integration/stage1_qc.R	/home/argo/谷雨26暑假任务/new_data/stage1_qc.R	included	早期 QC 脚本
-01_qc_and_integration	01_qc_and_integration/build_integrated_filtered.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/build_integrated_filtered.R	included	整合后过滤对象构建
+01_qc_and_integration	01_qc_and_integration/投稿无关代码/build_integrated_filtered.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/build_integrated_filtered.R	excluded	按分期剔除细胞类型的过程性脚本；用户移至投稿无关代码目录
 01_qc_and_integration	01_qc_and_integration/scanvi_cluster_annot.py	workspace/_src_scanvi_probe	included	路径已去敏；脚本注释显示使用 scVI 无监督 X_emb 重命名为 X_scanvi；Methods 当前写 scANVI，需确认口径
 02_clustering_annotation_composition	02_clustering_annotation_composition/epi_pipeline_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/pipeline_v24.R	included	上皮细胞注释主流程版本 v24
 02_clustering_annotation_composition	02_clustering_annotation_composition/epi_finalize_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/finalize_v24.R	included	上皮细胞注释定稿辅助流程
