@@ -69,3 +69,4 @@
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/plot_benchmark_v3.py	local_archive/2026-08-10-13-38-20/plot_benchmark_v3.py	included	benchmark 指标可视化 v3；最终展示版；凭据/主机/用户路径已替换为占位符
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_benchmark_report.py	local_archive/2026-08-10-13-38-20/gen_benchmark_report.py	included	scIB benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_combined_report.py	local_archive/2026-08-10-13-38-20/gen_combined_report.py	included	整合 benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
+01_qc_and_integration	01_qc_and_integration/batch_benchmark/batch_benchmark_submission.py	workspace	included	投稿用单文件整合脚本：7种方法(Uncorrected/Harmony/BBKNN/scVI/scANVI/RPCA/FastMNN)+scib_metrics Benchmarker+UMAP与热图；RPCA/FastMNN读取已有embedding；不含Scanorama；与Methods 2-3节对齐
