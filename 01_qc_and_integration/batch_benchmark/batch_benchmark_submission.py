@@ -11,11 +11,19 @@ Overall score = 0.4 * batch correction + 0.6 * biological conservation.
 
 Notes
 -----
-1. Seurat RPCA and FastMNN are computed in R; this script reads their
-   pre-computed embeddings from CSV files (columns: barcode; rows: cells).
+1. Seurat RPCA and FastMNN are computed in R by separate scripts
+   (seurat_rpca.R and fastmnn.R in the same directory). This Python script
+   only reads their pre-computed embeddings from CSV files; the R code is
+   deliberately kept separate and is NOT embedded here.
 2. Scanorama is not part of the final benchmark and is excluded here.
 3. Each method is wrapped in an independent function so that steps can be
    run selectively on an HPC node with limited wall time.
+
+Reproduction order
+------------------
+  Rscript seurat_rpca.R    -> results/SeuratRPCA_emb.csv
+  Rscript fastmnn.R        -> results/FastMNN_emb.csv
+  python batch_benchmark_submission.py
 
 Environment variables
 ---------------------
@@ -183,7 +191,7 @@ def run_scanvi(adata):
 
 
 def load_r_embedding(adata, method):
-    """Read a pre-computed R embedding (Seurat RPCA / FastMNN) from CSV."""
+    """Read the CSV written by seurat_rpca.R / fastmnn.R (independent R scripts)."""
     filename = "SeuratRPCA_emb.csv" if method == "RPCA" else "FastMNN_emb.csv"
     path = os.path.join(RES_DIR, filename)
     if not os.path.exists(path):

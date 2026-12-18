@@ -70,3 +70,5 @@
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_benchmark_report.py	local_archive/2026-08-10-13-38-20/gen_benchmark_report.py	included	scIB benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_combined_report.py	local_archive/2026-08-10-13-38-20/gen_combined_report.py	included	整合 benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
 01_qc_and_integration	01_qc_and_integration/batch_benchmark/batch_benchmark_submission.py	workspace	included	投稿用单文件整合脚本：7种方法(Uncorrected/Harmony/BBKNN/scVI/scANVI/RPCA/FastMNN)+scib_metrics Benchmarker+UMAP与热图；RPCA/FastMNN读取已有embedding；不含Scanorama；与Methods 2-3节对齐
+01_qc_and_integration	01_qc_and_integration/batch_benchmark/seurat_rpca.R	local_archive/fix_rpca_v3.py	included	独立R脚本：Seurat RPCA整合embedding；从fix_rpca_v3.py提取内嵌R代码，路径改为BENCH_BASE环境变量；输出SeuratRPCA_emb.csv供Python脚本读取
+01_qc_and_integration	01_qc_and_integration/batch_benchmark/fastmnn.R	local_archive/fix_fastmnn.py	included	独立R脚本：FastMNN整合embedding；从fix_fastmnn.py提取内嵌R代码，路径改为BENCH_BASE环境变量；输出FastMNN_emb.csv供Python脚本读取
