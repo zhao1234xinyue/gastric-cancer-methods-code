@@ -1,74 +1,17 @@
-﻿section	local_path	source_path	status	note
-00_methods_document_scripts	00_methods_document_scripts/_apply_final_fixes.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_inspect_docx_runs.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_revise_methods_ng.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_verify_methods_ng.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_update_methods_markers.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_verify_marker_update.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_strict_nature_revision.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_verify_strict_revision.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_revise_monocle_methods.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_revise_methods_v3.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/_verify_methods_v3.py	workspace	included	Methods 文档生成/修订辅助脚本，非分析脚本
-00_methods_document_scripts	00_methods_document_scripts/md_to_methods_html.py	workspace	included	Methods 文档格式转换辅助脚本，非分析脚本
-01_qc_and_integration	01_qc_and_integration/run_scDblFinder.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/run_scDblFinder.R	included	scDblFinder 双细胞检测
-01_qc_and_integration	01_qc_and_integration/mast_decontx.R	/home/argo/谷雨26暑假任务/Immune/MAST/mast_decontx.R	included	DecontX 环境 RNA 去污染主流程
-01_qc_and_integration	01_qc_and_integration/stage1_qc.R	/home/argo/谷雨26暑假任务/new_data/stage1_qc.R	included	早期 QC 脚本
-01_qc_and_integration	01_qc_and_integration/投稿无关代码/build_integrated_filtered.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/build_integrated_filtered.R	excluded	按分期剔除细胞类型的过程性脚本；用户移至投稿无关代码目录
-01_qc_and_integration	01_qc_and_integration/scanvi_cluster_annot.py	workspace/_src_scanvi_probe	included	路径已去敏；脚本注释显示使用 scVI 无监督 X_emb 重命名为 X_scanvi；Methods 当前写 scANVI，需确认口径
-02_clustering_annotation_composition	02_clustering_annotation_composition/epi_pipeline_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/pipeline_v24.R	included	上皮细胞注释主流程版本 v24
-02_clustering_annotation_composition	02_clustering_annotation_composition/epi_finalize_v24.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epi_annotation_full/finalize_v24.R	included	上皮细胞注释定稿辅助流程
-02_clustering_annotation_composition	02_clustering_annotation_composition/robust_stats_snRNA6.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/robust_stats_snRNA6.R	included	snRNA 细胞比例稳健统计
-02_clustering_annotation_composition	02_clustering_annotation_composition/robust_stats_noAdj.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/robust_stats_noAdj.R	included	未校正 Adjacent normal 的稳健统计
-02_clustering_annotation_composition	02_clustering_annotation_composition/s65_marker_bubble_newpanel.R	workspace/_src_bubble	included	主亚群 marker 气泡图新 panel
-02_clustering_annotation_composition	02_clustering_annotation_composition/s66_candidate_markers.R	workspace/_src_bubble	included	GMC/PMC 候选 marker 筛选
-02_clustering_annotation_composition	02_clustering_annotation_composition/s67_marker_bubble_final.R	workspace/_src_bubble	included	气泡图最终版绘制流程
-02_clustering_annotation_composition	02_clustering_annotation_composition/s68_trim_markers.R	workspace/_src_bubble	included	v15 精简 marker panel 与 Methods 对齐
-03_infercnv	03_infercnv/agc_infercnv.R	/home/argo/agc_infercnv.R	included	AGC PMC inferCNV 主脚本
-03_infercnv	03_infercnv/agc_cnv_burden.R	/home/argo/agc_cnv_burden.R	included	scRNA CNV burden 计算
-03_infercnv	03_infercnv/agc_cnv_burden_sn.R	/home/argo/agc_cnv_burden_sn.R	included	snRNA CNV burden 计算
-03_infercnv	03_infercnv/v6_reannot_figures.R	/home/argo/v6_reannot_figures.R	included	CNV 阳性细胞重标注为 Cancer cell 并生成 v6
-03_infercnv	03_infercnv/epitheanno.R	/home/argo/谷雨26暑假任务/Immune/Epithe/epitheanno.R	included	早期上皮 inferCNV 主脚本；当前 Methods 与该脚本设置不完全一致
-04_cytotrace2	04_cytotrace2/cytotrace2_v2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/cytotrace2_v2.R	included	CytoTRACE2 主流程 v2
-04_cytotrace2	04_cytotrace2/snRNA_redo_CT2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/snRNA_redo_CT2.R	included	snRNA CytoTRACE2 重跑
-04_cytotrace2	04_cytotrace2/plot_cytotrace2_v4.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/plot_cytotrace2_v4.R	included	CytoTRACE2 结果绘图
-05_trajectory	05_trajectory/monocle2_fix_fast.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/monocle2_fix_fast.R	included	Monocle2 主流程
-05_trajectory	05_trajectory/export_for_monocle2.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/export_for_monocle2.R	included	Monocle2 输入导出
-05_trajectory	05_trajectory/gene_trends.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/gene_trends.R	included	拟时间基因趋势分析
-05_trajectory	05_trajectory/branch_heatmap_enrich.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/branch_heatmap_enrich.R	included	BEAM/分支基因相关富集
-05_trajectory	05_trajectory/slingshot_final.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/slingshot_final.R	included	Slingshot 主流程
-05_trajectory	05_trajectory/run_slingshot_fix.R	/home/argo/谷雨26暑假任务/Immune/trajectory/epi_trajectory_20260822/run_slingshot_fix.R	included	Slingshot 修正运行脚本
-06_hdwgcna	06_hdwgcna/.gitkeep	none	placeholder	未检索到可归档 hdWGCNA 分析脚本；仅见结果目录
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_config.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/config.R	included	triMean CellChat 配置
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_run_cellchat.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/run_cellchat.R	included	triMean CellChat 运行脚本
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_01_analysis.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/01_analysis.R	included	CellChat 分析模块
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_02_plots.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/02_plots.R	included	CellChat 绘图模块
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_03_report.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/03_report.R	included	CellChat 报告表模块
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_utils.R	/home/argo/谷雨26暑假任务/Immune/cellchat_MAST_triMean/cellchat_pipeline/R/utils.R	included	CellChat 工具函数
-07_cellchat_nichenet	07_cellchat_nichenet/cellchat_mast_stage.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/cellchat_mast_stage.R	included	MAST–上皮分阶段 CellChat 分析
-07_cellchat_nichenet	07_cellchat_nichenet/nichenet_mast_stage.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/nichenet_mast_stage.R	included	MAST–上皮分阶段 NicheNet 分析
-07_cellchat_nichenet	07_cellchat_nichenet/nichenet_mast_rerun_one.R	/home/argo/谷雨26暑假任务/Immune/merge_fine_anno/nichenet_mast_rerun_one.R	included	NicheNet 单轴重跑脚本
-08_lr_tf_target	08_lr_tf_target/.gitkeep	none	placeholder	未检索到独立 LR–TF–target 建模脚本；Methods 中四种机器学习模型需补充脚本来源
-09_statistics_reproducibility	09_statistics_reproducibility/make_stats_summary.R	/home/argo/谷雨26暑假任务/Immune/cell_percent/make_stats_summary.R	included	统计汇总脚本
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/batch_benchmark_pipeline.py	local_archive/2026-08-10-13-38-20/batch_benchmark_pipeline.py	included	批次 benchmark 主流程早期版；Uncorrected/Harmony/BBKNN/scVI/scANVI/Scanorama + scIB 指标；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/batch_benchmark_pipeline_v2.py	local_archive/2026-08-10-13-38-20/batch_benchmark_pipeline_v2.py	included	批次 benchmark 主流程 v2；4000 HVG、seurat_v3、batch_key=orig.ident；overall=0.4*batch+0.6*bio；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/pipeline_v4.py	local_archive/2026-08-10-13-38-20/pipeline_v4.py	included	benchmark 流程迭代版 v4；整合方法与 scIB 评估；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/pipeline_v5.py	local_archive/2026-08-10-13-38-20/pipeline_v5.py	included	benchmark 流程版 v5；与 prep_common 预处理口径一致；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/eval_benchmark.py	local_archive/2026-08-10-13-38-20/eval_benchmark.py	included	scib_metrics.benchmark.Benchmarker 评估脚本（本地版）；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/eval_benchmark_server.py	local_archive/2026-08-10-13-38-20/eval_benchmark_server.py	included	scib_metrics.benchmark.Benchmarker 评估脚本（服务器端最终版）；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/prep_common.py	local_archive/2026-08-10-13-38-20/prep_common.py	included	共享预处理模块；4000 HVG、log 归一化、scale、50 PCA、_batch_combined；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/prep_r_methods.py	local_archive/2026-08-10-13-38-20/prep_r_methods.py	included	Seurat RPCA 与 FastMNN embedding 生成脚本；内嵌 R 代码；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/submit_r_methods.py	local_archive/2026-08-10-13-38-20/submit_r_methods.py	included	Seurat RPCA 与 FastMNN SLURM 提交脚本；内嵌 R 代码；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/fix_harmony_v4.py	local_archive/2026-08-10-13-38-20/fix_harmony_v4.py	included	Harmony 重跑/修正脚本；内嵌 R 代码与 harmonypy 检查；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/fix_rpca_v3.py	local_archive/2026-08-10-13-38-20/fix_rpca_v3.py	included	Seurat RPCA 重跑/修正脚本；内嵌 R 代码；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/fix_fastmnn.py	local_archive/2026-08-10-13-38-20/fix_fastmnn.py	included	FastMNN 重跑/修正脚本；内嵌 R 代码；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/run_scvi.py	local_archive/2026-08-10-13-38-20/run_scvi.py	included	独立 scVI 训练；n_latent=30、n_layers=2、n_hidden=128、max_epochs=100；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/run_scanvi.py	local_archive/2026-08-10-13-38-20/run_scanvi.py	included	独立 scANVI 训练；from_scvi_model、labels_key=celltype_L2、max_epochs=50；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/plot_benchmark.py	local_archive/2026-08-10-13-38-20/plot_benchmark.py	included	benchmark 指标可视化初版；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/plot_benchmark_v2.py	local_archive/2026-08-10-13-38-20/plot_benchmark_v2.py	included	benchmark 指标可视化 v2；heatmap 布局调整；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/plot_benchmark_v3.py	local_archive/2026-08-10-13-38-20/plot_benchmark_v3.py	included	benchmark 指标可视化 v3；最终展示版；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_benchmark_report.py	local_archive/2026-08-10-13-38-20/gen_benchmark_report.py	included	scIB benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/gen_combined_report.py	local_archive/2026-08-10-13-38-20/gen_combined_report.py	included	整合 benchmark 报告生成脚本；凭据/主机/用户路径已替换为占位符
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/batch_benchmark_submission.py	workspace	included	投稿用单文件整合脚本：7种方法(Uncorrected/Harmony/BBKNN/scVI/scANVI/RPCA/FastMNN)+scib_metrics Benchmarker+UMAP与热图；RPCA/FastMNN读取已有embedding；不含Scanorama；与Methods 2-3节对齐
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/seurat_rpca.R	local_archive/fix_rpca_v3.py	included	独立R脚本：Seurat RPCA整合embedding；从fix_rpca_v3.py提取内嵌R代码，路径改为BENCH_BASE环境变量；输出SeuratRPCA_emb.csv供Python脚本读取
-01_qc_and_integration	01_qc_and_integration/batch_benchmark/fastmnn.R	local_archive/fix_fastmnn.py	included	独立R脚本：FastMNN整合embedding；从fix_fastmnn.py提取内嵌R代码，路径改为BENCH_BASE环境变量；输出FastMNN_emb.csv供Python脚本读取
+﻿module	local_path	status	note
+A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/Script1_qc_and_doublet.R	included	QC thresholds and per-sample scDblFinder doublet removal
+A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/Script2_decontx.R	included	Per-sample ambient RNA removal with decontX
+B Integration_Benchmark	B Integration_Benchmark/Script1_integration_benchmark.py	included	Seven-method integration benchmark and scib_metrics evaluation
+B Integration_Benchmark	B Integration_Benchmark/Script2_seurat_rpca.R	included	Seurat v5 RPCA embedding generation
+B Integration_Benchmark	B Integration_Benchmark/Script3_fastmnn.R	included	FastMNN embedding generation
+C Clustering_Annotation	C Clustering_Annotation/Script1_clustering_annotation.py	included	Leiden clustering and marker-score annotation on integrated latent space
+C Clustering_Annotation	C Clustering_Annotation/Script2_marker_dotplot.R	included	Final v15 marker dotplot for 14 major cell types
+D inferCNV	D inferCNV/Script1_infercnv.R	included	AGC PMC inferCNV by platform with non-epithelial references
+D inferCNV	D inferCNV/Script2_cnv_burden_reannotation.R	included	CNV burden and cancer-cell reannotation
+E CytoTRACE2	E CytoTRACE2/Script1_cytotrace2.R	included	CytoTRACE2 scores computed separately for scRNA and snRNA
+F Trajectory	F Trajectory/Script1_monocle2.R	included	Monocle2 pseudotime, spline testing, binning and branch analysis
+F Trajectory	F Trajectory/Script2_slingshot.R	included	Slingshot lineage inference on integrated UMAP
+G CellChat_NicheNet	G CellChat_NicheNet/Script1_cellchat.R	included	Stage-wise CellChat networks with triMean and permutation testing
+G CellChat_NicheNet	G CellChat_NicheNet/Script2_nichenet.R	included	NicheNet ligand activity and ligand-target links
+H Statistics	H Statistics/Script1_composition_stats.R	included	Sample-level composition statistics with permutation primary test
+README	README.md	included	Module and script descriptions with environment notes
