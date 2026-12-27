@@ -1,5 +1,7 @@
 # Script 2: Marker dotplot for the 14 major cell types.
-# Corresponds to Methods section 3.
+# Figure correspondence: related to Extended Data Fig. S1c (same 14 major
+# cell types), but NOT the displayed version: the gene panel, gene order and
+# colour scale differ from S1c. S1c has no one-to-one script in this directory.
 # Environment: R, Seurat, ggplot2, scales.
 
 suppressPackageStartupMessages({

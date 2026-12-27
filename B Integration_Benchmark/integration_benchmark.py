@@ -3,32 +3,53 @@
 """
 Batch-effect benchmarking and integration for scRNA-seq / snRNA-seq data.
 Submission version: one self-contained script corresponding to Methods 2-3.
+Figure correspondence: Extended Data Fig. S1b (scIB 7-method benchmark heatmap).
+Diagnostic UMAP panels (umap_by_batch.png / umap_by_celltype.png) are not
+included in the final figures.
 
-Seven integration representations are compared:
+All seven integration representations are compared under ONE shared batch
+definition, constructed before HVG selection and passed identically to every
+method that accepts a batch argument:
+    _batch_combined = orig.ident + "_" + Datasets_type
+    (sample batch x scRNA/snRNA platform batch)
+
     Uncorrected, Harmony, BBKNN, scVI, scANVI, Seurat RPCA, FastMNN.
-Integration quality is assessed with scib_metrics.Benchmarker.
-Overall score = 0.4 * batch correction + 0.6 * biological conservation.
+Integration quality is assessed with scib_metrics.Benchmarker against the same
+shared batch definition. Overall score = 0.4 * batch correction +
+0.6 * biological conservation.
 
 Notes
 -----
-1. Seurat RPCA and FastMNN are computed in R by separate scripts
-   (seurat_rpca.R and fastmnn.R in the same directory). This Python script
-   only reads their pre-computed embeddings from CSV files; the R code is
-   deliberately kept separate and is NOT embedded here.
-2. Scanorama is not part of the final benchmark and is excluded here.
-3. Each method is wrapped in an independent function so that steps can be
-   run selectively on an HPC node with limited wall time.
+1. Seurat RPCA and FastMNN are computed in R by seurat_rpca.R and fastmnn.R
+   in the same directory. Both R scripts use the identical _batch_combined
+   definition and the same Singlet barcode whitelist. This Python script only
+   reads their pre-computed embeddings from CSV files.
+2. BBKNN modifies the neighbourhood graph rather than X_pca. Its
+   batch-balanced kNN graph is converted into a 50-dimensional representation
+   by Laplacian eigenmaps so that the six embedding-based methods and BBKNN
+   are compared on comparable representations.
+3. Scanorama is not part of the final benchmark and is excluded here.
+4. RPCA and FastMNN embeddings are loaded first and aligned to one common
+   barcode set in a single step before evaluation.
 
 Reproduction order
 ------------------
   Rscript seurat_rpca.R    -> results/SeuratRPCA_emb.csv
   Rscript fastmnn.R        -> results/FastMNN_emb.csv
-  python batch_benchmark_submission.py
+  python ../C Clustering_Annotation/clustering_annotation.py  -> stage-1 major labels
+  python integration_benchmark.py
 
 Environment variables
 ---------------------
 BATCH_BENCHMARK_DIR : working directory (default: current directory)
-BATCH_KEY           : batch column for benchmarking (default: Datasers_type)
+BATCH_KEYS          : comma-separated technical batch columns
+                      (default: orig.ident,Datasets_type)
+COMBINED_BATCH_KEY  : shared batch column name (default: _batch_combined)
+BATCH_KEY           : optional override for the scIB evaluation batch only
+                      (default: _batch_combined; integration always uses
+                      COMBINED_BATCH_KEY)
+BENCH_BATCH_LABEL   : label printed in the heatmap title
+                      (default: orig.ident x Datasets_type)
 NJOBS               : Benchmarker jobs (default: 2, capped at 2)
 """
 
@@ -45,8 +66,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-warnings.filterwarnings("ignore")
-
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
@@ -57,10 +76,24 @@ FIG_DIR = os.path.join(RES_DIR, "figures")
 os.makedirs(RES_DIR, exist_ok=True)
 os.makedirs(FIG_DIR, exist_ok=True)
 
-BATCH_KEY = "orig.ident"
-BATCH_KEY2 = "Datasers_type"
-LABEL_KEY = "celltype_L2"
-BENCH_BATCH_KEY = os.environ.get("BATCH_KEY", BATCH_KEY2)
+BATCH_KEYS = [
+    c.strip() for c in os.environ.get("BATCH_KEYS", "orig.ident,Datasets_type").split(",")
+    if c.strip()
+]
+COMBINED_BATCH_KEY = os.environ.get("COMBINED_BATCH_KEY", "_batch_combined")
+# One shared batch key for all seven methods, both during integration and
+# during scIB batch-correction scoring.
+BATCH_KEY = COMBINED_BATCH_KEY
+BATCH_KEY2 = COMBINED_BATCH_KEY
+BENCH_BATCH_KEY = os.environ.get("BATCH_KEY", COMBINED_BATCH_KEY)
+BENCH_BATCH_LABEL = os.environ.get("BENCH_BATCH_LABEL", "orig.ident x Datasets_type")
+# Reference fine-grained annotation used ONLY for scIB biological-conservation
+# scoring and UMAP colouring; never as an scVI/scANVI training input.
+EVAL_LABEL_KEY = "celltype_L2"
+# Stage-1 major-subtype labels produced by C/Script1_clustering_annotation.py.
+# scANVI is supervised only by these major-subtype labels, and celltype_L2 is
+# generated afterwards by iterative scANVI-based subclustering and manual curation.
+SCANVI_LABEL_KEY = os.environ.get("SCANVI_LABEL_KEY", "celltype_major_scVI")
 N_JOBS = max(1, min(2, int(os.environ.get("NJOBS", "2"))))
 
 METHODS = ["Uncorrected", "Harmony", "BBKNN", "scVI", "scANVI", "RPCA", "FastMNN"]
@@ -90,29 +123,51 @@ def log(msg):
 
 # ---------------------------------------------------------------------------
 # Section 1: preprocessing (Methods 2)
-#   counts layer -> normalize to 10,000 -> log1p -> 4,000 HVG (seurat_v3,
-#   per orig.ident) -> log_norm layer -> scale(max=10) -> 50 PCs
+#   shared batch key -> normalize to 10,000 -> log1p -> 4,000 HVG
+#   (seurat_v3, per combined batch) -> log_norm layer -> scale(max=10) -> 50 PCs
 # ---------------------------------------------------------------------------
+def make_combined_batch(obs):
+    """Construct the single batch covariate shared by all seven methods."""
+    if not BATCH_KEYS:
+        raise ValueError("BATCH_KEYS must contain at least one technical batch column")
+    for col in BATCH_KEYS:
+        if col not in obs.columns:
+            raise ValueError(f"Missing shared batch column '{col}' in adata.obs")
+    parts = [
+        obs[col].astype(str).replace({"nan": "NA", "None": "NA", "": "NA"})
+        for col in BATCH_KEYS
+    ]
+    values = parts[0] if len(parts) == 1 else None
+    for p in parts[1:]:
+        values = values + "_" + p if values is not None else p
+    return COMBINED_BATCH_KEY, np.asarray(values, dtype=object)
+
+
 def load_and_preprocess():
     path = os.path.join(DATA_DIR, "merged_filtered.h5ad")
     log(f"Loading {path}")
     adata = sc.read_h5ad(path)
     log(f"  {adata.n_obs:,} cells x {adata.n_vars:,} genes")
 
+    ck, batch_vals = make_combined_batch(adata.obs)
+    adata.obs[ck] = batch_vals
+    sizes = adata.obs[ck].value_counts()
+    sizes.to_csv(os.path.join(RES_DIR, "batch_level_sizes.csv"))
+    log(f"  Shared batch key '{ck}' from {BATCH_KEYS}: {len(sizes)} levels")
+    if len(sizes) < 2:
+        raise RuntimeError("Only one combined batch level; benchmark is not defined")
+
     adata.layers["counts"] = adata.X.copy()
     sc.pp.normalize_total(adata, target_sum=1e4)
     sc.pp.log1p(adata)
     sc.pp.highly_variable_genes(
-        adata, n_top_genes=4000, flavor="seurat_v3", batch_key=BATCH_KEY
+        adata, n_top_genes=4000, flavor="seurat_v3", batch_key=ck
     )
     adata = adata[:, adata.var["highly_variable"]].copy()
     adata.layers["log_norm"] = adata.X.copy()
     sc.pp.scale(adata, max_value=10)
     sc.tl.pca(adata, n_comps=50, svd_solver="arpack")
 
-    adata.obs["_batch_combined"] = (
-        adata.obs[BATCH_KEY].astype(str) + "_" + adata.obs[BATCH_KEY2].astype(str)
-    )
     adata.obsm["Uncorrected"] = adata.obsm["X_pca"].copy()
     log(f"  Preprocessing done: {int(adata.var['highly_variable'].sum()):,} HVG, 50 PCs")
     return adata
@@ -128,7 +183,7 @@ def run_harmony(adata):
     ho = harmonypy.run_harmony(
         adata.obsm["X_pca"].copy(),
         adata.obs,
-        [BATCH_KEY, BATCH_KEY2],
+        [COMBINED_BATCH_KEY],
         max_iter_harmony=10,
         theta=2.0,
         nclust=50,
@@ -138,14 +193,54 @@ def run_harmony(adata):
     return np.asarray(ho.Z_corr)
 
 
-def run_bbknn(adata):
+def run_bbknn(adata, n_comps=50, seed=42):
+    """Represent the BBKNN batch-balanced kNN graph as a 50-D spectral embedding.
+
+    BBKNN modifies the neighbourhood graph rather than X_pca (Polański et al.,
+    Bioinformatics 2019). Returning X_pca would make BBKNN numerically identical
+    to Uncorrected in all embedding-based scIB metrics. Laplacian eigenmaps
+    (Belkin & Niyogi, Neural Computation 2003) maps the symmetric normalised
+    BBKNN graph into a Euclidean space comparable with the other six methods.
+    """
     import bbknn
+    import scipy.sparse as sp
+    from scipy.sparse.linalg import eigsh
 
     adata_b = adata.copy()
-    bbknn.bbknn(adata_b, batch_key=BATCH_KEY, n_pcs=50)
-    # BBKNN modifies the neighborhood graph, not the embedding;
-    # the PCA coordinates are used as the representation for benchmarking.
-    return np.asarray(adata_b.obsm["X_pca"])
+    bbknn.bbknn(adata_b, batch_key=COMBINED_BATCH_KEY, n_pcs=50)
+    if "connectivities" not in adata_b.obsp:
+        raise RuntimeError("bbknn did not write obsp['connectivities']")
+
+    W = sp.csr_matrix(adata_b.obsp["connectivities"], dtype=np.float64)
+    W = ((W + W.T) * 0.5).tocsr()
+    W.setdiag(0.0)
+    W.eliminate_zeros()
+    n = W.shape[0]
+    deg = np.asarray(W.sum(axis=1)).ravel()
+    if np.any(deg <= 0):
+        raise RuntimeError("BBKNN graph contains isolated cells; check batch definition")
+
+    inv_sqrt = 1.0 / np.sqrt(deg)
+    S = sp.diags(inv_sqrt) @ W @ sp.diags(inv_sqrt)
+    k = min(n_comps + 1, n - 2)
+    rng = np.random.default_rng(seed)
+    v0 = rng.normal(size=n)
+    try:
+        vals, vecs = eigsh(S, k=k, which="LA", tol=1e-4, maxiter=5000, v0=v0)
+    except Exception as exc:
+        raise RuntimeError(f"Laplacian eigenmaps of BBKNN graph failed: {exc}") from exc
+
+    order = np.argsort(vals)[::-1]
+    emb = vecs[:, order][:, 1:] * inv_sqrt[:, None]  # drop trivial eigenvector
+    sd = emb.std(axis=0)
+    sd[sd == 0] = 1.0
+    emb = (emb - emb.mean(axis=0)) / sd
+    if emb.shape[1] < n_comps:
+        emb = np.hstack([emb, np.zeros((n, n_comps - emb.shape[1]), dtype=emb.dtype)])
+    log(f"  [BBKNN] graph spectral embedding {emb.shape[0]:,} x {emb.shape[1]}")
+    del adata_b, W, S
+    gc.collect()
+    return emb.astype(np.float32)
 
 
 def run_scvi(adata):
@@ -154,7 +249,7 @@ def run_scvi(adata):
     scvi.settings.seed = 42
     adata_s = adata.copy()
     scvi.model.SCVI.setup_anndata(
-        adata_s, batch_key="_batch_combined", layer="counts"
+        adata_s, batch_key=COMBINED_BATCH_KEY, layer="counts"
     )
     model = scvi.model.SCVI(adata_s, n_latent=30, n_layers=2, n_hidden=128)
     model.train(
@@ -175,13 +270,18 @@ def run_scanvi(adata):
 
     scvi.settings.seed = 42
     adata_a = adata.copy()
+    if SCANVI_LABEL_KEY not in adata_a.obs:
+        raise ValueError(
+            f"Missing Stage-1 major-subtype labels '{SCANVI_LABEL_KEY}'. "
+            "Run C/Script1_clustering_annotation.py first."
+        )
     scvi_model = scvi.model.SCVI.load(
         os.path.join(RES_DIR, "models", "scvi"), adata_a
     )
     model = scvi.model.SCANVI.from_scvi_model(
         scvi_model,
         unlabeled_category="Unknown",
-        labels_key=LABEL_KEY,
+        labels_key=SCANVI_LABEL_KEY,
     )
     model.train(max_epochs=50, early_stopping=True, early_stopping_patience=10)
     emb = model.get_latent_representation()
@@ -191,54 +291,75 @@ def run_scanvi(adata):
 
 
 def load_r_embedding(adata, method):
-    """Read the CSV written by seurat_rpca.R / fastmnn.R (independent R scripts)."""
+    """Read an R-produced embedding CSV without subsetting adata.
+
+    Returns a DataFrame indexed by string barcodes, or None if unavailable.
+    """
     filename = "SeuratRPCA_emb.csv" if method == "RPCA" else "FastMNN_emb.csv"
     path = os.path.join(RES_DIR, filename)
     if not os.path.exists(path):
-        log(f"  [{method}] {filename} not found, skipped")
+        log(f"  [{method}] {filename} not found, excluded from this run")
         return None
     df = pd.read_csv(path, index_col=0)
-    common = adata.obs_names.intersection(df.index)
-    if len(common) == 0:
-        log(f"  [{method}] no shared barcodes, skipped")
-        return None
-    emb = df.loc[list(common)].values.astype(np.float32)
-    log(f"  [{method}] loaded {len(common):,} cells")
-    return emb, list(common)
+    df.index = df.index.astype(str)
+    df = df[~df.index.duplicated(keep="first")]
+    log(f"  [{method}] loaded {len(df):,} barcodes from {filename}")
+    return df
 
 
 def compute_embeddings(adata):
-    """Compute or load every representation; return dict method -> matrix."""
+    """Compute or load every representation, aligning all to one barcode set."""
     embeddings = {"Uncorrected": np.asarray(adata.obsm["X_pca"])}
 
     log("Harmony")
     embeddings["Harmony"] = run_harmony(adata)
 
-    log("BBKNN")
+    log("BBKNN (graph -> Laplacian eigenmaps)")
     embeddings["BBKNN"] = run_bbknn(adata)
 
     log("scVI")
     embeddings["scVI"] = run_scvi(adata)
 
-    log("scANVI (label-supervised, benchmark setting)")
+    log("scANVI (supervised by Stage-1 major subtypes)")
     embeddings["scANVI"] = run_scanvi(adata)
 
+    # Load BOTH R embeddings first, then align ONCE to their intersection with
+    # adata.obs_names. A single alignment prevents row-order drift when RPCA and
+    # FastMNN have different barcode sets, and never skips a loaded method.
+    r_dfs = {}
     for method in ["RPCA", "FastMNN"]:
         log(method)
-        loaded = load_r_embedding(adata, method)
-        if loaded is None:
-            continue
-        emb, common = loaded
+        df = load_r_embedding(adata, method)
+        if df is not None:
+            r_dfs[method] = df
+
+    if r_dfs:
+        shared = set(adata.obs_names.astype(str))
+        for df in r_dfs.values():
+            shared &= set(df.index)
+        common = pd.Index(
+            [b for b in adata.obs_names.astype(str) if b in shared],
+            name=adata.obs_names.name,
+        )
+        if len(common) == 0:
+            raise RuntimeError("No shared barcodes across R embeddings and adata")
         if len(common) < adata.n_obs:
-            # Align all embeddings to the shared barcode set.
-            keep = [adata.obs_names.get_loc(b) for b in common]
+            keep = adata.obs_names.astype(str).get_indexer(common)
+            log(f"  Aligning all embeddings to {len(common):,} shared barcodes")
             adata = adata[common].copy()
             for k in list(embeddings.keys()):
-                if k in ["RPCA", "FastMNN"]:
-                    continue
                 embeddings[k] = np.asarray(embeddings[k])[keep]
-        embeddings[method] = emb
+        for method, df in r_dfs.items():
+            embeddings[method] = df.loc[list(common)].values.astype(np.float32)
+        log(f"  R embeddings aligned: {', '.join(r_dfs.keys())}")
+    else:
+        log("  WARNING: neither RPCA nor FastMNN CSV found; benchmark has 5 methods")
 
+    for k, v in embeddings.items():
+        if np.asarray(v).shape[0] != adata.n_obs:
+            raise RuntimeError(
+                f"Embedding '{k}' has {np.asarray(v).shape[0]} rows, expected {adata.n_obs}"
+            )
     return adata, embeddings
 
 
@@ -252,13 +373,13 @@ def evaluate(adata, embeddings):
     adata = adata.copy()
     batch_col = adata.obs[BENCH_BATCH_KEY]
     adata.obs["batch"] = batch_col.astype(str).fillna("NA")
-    adata.obs["cell_type"] = adata.obs[LABEL_KEY].astype(str)
+    adata.obs["cell_type"] = adata.obs[EVAL_LABEL_KEY].astype(str)
 
     for name, emb in embeddings.items():
         if emb.shape[0] == adata.n_obs:
             adata.obsm[name] = emb
 
-    partial = os.path.join(RES_DIR, f"benchmark_partial_{BENCH_BATCH_KEY}.csv")
+    partial = os.path.join(RES_DIR, "benchmark_partial_sample_x_platform.csv")
     done = set()
     if os.path.exists(partial):
         try:
@@ -314,7 +435,7 @@ def evaluate(adata, embeddings):
         )
     if "Total" in df.columns:
         df = df.sort_values("Total", ascending=False)
-    final = os.path.join(RES_DIR, f"benchmark_summary_{BENCH_BATCH_KEY}.csv")
+    final = os.path.join(RES_DIR, "benchmark_summary_sample_x_platform.csv")
     df.to_csv(final, index=False)
     log(f"Saved {final}")
     return df
@@ -329,7 +450,8 @@ def plot_umap(adata, embeddings):
     ncol = min(len(methods), 4)
     nrow = int(np.ceil(len(methods) / ncol))
 
-    for color, suffix in [("_batch_combined", "batch"), (LABEL_KEY, "celltype")]:
+    for color, suffix in [(COMBINED_BATCH_KEY, "batch"), (EVAL_LABEL_KEY, "celltype")]:
+        pal = None  # scanpy default categorical palette
         fig, axes = plt.subplots(nrow, ncol, figsize=(4.5 * ncol, 4.5 * nrow))
         axes = np.atleast_1d(axes).flatten()
         for ax, name in zip(axes, methods):
@@ -339,7 +461,8 @@ def plot_umap(adata, embeddings):
             sc.tl.umap(cur)
             sc.pl.umap(
                 cur, color=color, ax=ax, title=name, show=False,
-                legend_loc="none", frameon=False, size=2,
+                legend_loc="none" if suffix == "celltype" else "right margin",
+                legend_fontsize=4, palette=pal, frameon=False, size=2,
             )
             del cur
             gc.collect()
@@ -407,7 +530,7 @@ def plot_benchmark_heatmap(df):
     cbar.set_label("Score", fontsize=7)
     cbar.ax.tick_params(labelsize=6)
     ax.set_title(
-        f"scIB Benchmarker - batch: {BENCH_BATCH_KEY} ({len(methods)} methods)",
+        f"scIB Benchmarker - batch: {BENCH_BATCH_LABEL} ({len(methods)} methods)",
         fontsize=10, pad=8,
     )
     handles = [
@@ -419,7 +542,7 @@ def plot_benchmark_heatmap(df):
         handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.06),
         ncol=len(handles), frameon=False, fontsize=6.5,
     )
-    out = os.path.join(FIG_DIR, f"benchmark_heatmap_{BENCH_BATCH_KEY}.png")
+    out = os.path.join(FIG_DIR, "benchmark_heatmap_sample_x_platform.png")
     fig.savefig(out, bbox_inches="tight", facecolor="white", dpi=200)
     plt.close(fig)
     log(f"Saved {out}")
@@ -433,6 +556,9 @@ def main():
     log(f"Benchmark batch key: {BENCH_BATCH_KEY}")
     adata = load_and_preprocess()
     adata, embeddings = compute_embeddings(adata)
+
+    # obs metadata snapshot: used by downstream plotting without reloading h5ad.
+    adata.obs.to_csv(os.path.join(RES_DIR, "obs_meta.csv"))
 
     np.savez_compressed(
         os.path.join(RES_DIR, "integration_embeddings.npz"),

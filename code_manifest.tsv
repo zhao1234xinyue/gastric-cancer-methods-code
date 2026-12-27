@@ -1,17 +1,21 @@
 ﻿module	local_path	status	note
-A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/Script1_qc_and_doublet.R	included	QC thresholds and per-sample scDblFinder doublet removal
-A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/Script2_decontx.R	included	Per-sample ambient RNA removal with decontX
-B Integration_Benchmark	B Integration_Benchmark/Script1_integration_benchmark.py	included	Seven-method integration benchmark and scib_metrics evaluation
-B Integration_Benchmark	B Integration_Benchmark/Script2_seurat_rpca.R	included	Seurat v5 RPCA embedding generation
-B Integration_Benchmark	B Integration_Benchmark/Script3_fastmnn.R	included	FastMNN embedding generation
-C Clustering_Annotation	C Clustering_Annotation/Script1_clustering_annotation.py	included	Leiden clustering and marker-score annotation on integrated latent space
-C Clustering_Annotation	C Clustering_Annotation/Script2_marker_dotplot.R	included	Final v15 marker dotplot for 14 major cell types
-D inferCNV	D inferCNV/Script1_infercnv.R	included	AGC PMC inferCNV by platform with non-epithelial references
-D inferCNV	D inferCNV/Script2_cnv_burden_reannotation.R	included	CNV burden and cancer-cell reannotation
-E CytoTRACE2	E CytoTRACE2/Script1_cytotrace2.R	included	CytoTRACE2 scores computed separately for scRNA and snRNA
-F Trajectory	F Trajectory/Script1_monocle2.R	included	Monocle2 pseudotime, spline testing, binning and branch analysis
-F Trajectory	F Trajectory/Script2_slingshot.R	included	Slingshot lineage inference on integrated UMAP
-G CellChat_NicheNet	G CellChat_NicheNet/Script1_cellchat.R	included	Stage-wise CellChat networks with triMean and permutation testing
-G CellChat_NicheNet	G CellChat_NicheNet/Script2_nichenet.R	included	NicheNet ligand activity and ligand-target links
-H Statistics	H Statistics/Script1_composition_stats.R	included	Sample-level composition statistics with permutation primary test
-README	README.md	included	Module and script descriptions with environment notes
+A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/qc_and_doublet.R	included	QC thresholds and per-sample scDblFinder doublet removal; no standalone final figure
+A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/decontx.R	included	Per-sample ambient RNA removal with decontX; no standalone final figure
+B Integration_Benchmark	B Integration_Benchmark/integration_benchmark.py	included	Seven-method benchmark under one shared batch key _batch_combined = orig.ident_Datasets_type; scib_metrics.Benchmarker, celltype_L2 as biological-conservation reference, BBKNN graph -> 50-D Laplacian eigenmaps, one-shot barcode alignment; corresponds to Extended Data Fig. S1b (to be regenerated)
+B Integration_Benchmark	B Integration_Benchmark/seurat_rpca.R	included	Seurat v5 RPCA embedding on shared batch_combined (orig.ident x Datasets_type); supplies RPCA row of Extended Data Fig. S1b
+B Integration_Benchmark	B Integration_Benchmark/fastmnn.R	included	FastMNN embedding on shared batch_combined (orig.ident x Datasets_type); supplies FastMNN row of Extended Data Fig. S1b
+B Integration_Benchmark	B Integration_Benchmark/scanvi.py	included	Stage 2 scANVI initialized from scVI and supervised by Stage-1 major-subtype labels; inherits shared _batch_combined batch setup; no standalone final figure
+C Clustering_Annotation	C Clustering_Annotation/clustering_annotation.py	included	Leiden clustering and marker-score annotation on scVI latent space; supplies embedding and labels for Extended Data Fig. S1a (does not save the two-panel UMAP figure)
+C Clustering_Annotation	C Clustering_Annotation/marker_dotplot.R	included	14-major-cell-type marker dotplot (v15 panel); NOT one-to-one with Extended Data Fig. S1c (gene panel, order and colour scale differ)
+C Clustering_Annotation	C Clustering_Annotation/annotation_umap.R	included	inferCNV-based CNV-positive calling and CNV-assisted PMC annotation with two UMAPs; UMAPs not used in final figures
+C Clustering_Annotation	C Clustering_Annotation/stacked_composition_barplot.R	included	Per-sample 100% stacked composition barplot of 14 major cell types; not used in final figures (S1d is a grouped barplot with sample dots)
+C Clustering_Annotation	C Clustering_Annotation/cell proportion analysis.R	included	Sample-level composition: 999-permutation Kruskal-Wallis (seed 42), post hoc Wilcoxon with BH q<0.05, Fisher sensitivity only; grouped barplots correspond to Fig. 3i right, S3b, S4 bottom 4, Fig. 4 f-i and S5b
+D InferCNV	D InferCNV/Script1_infercnv_run.R	included	Complete inferCNV run for snRNA/scRNA: input preparation, CreateInfercnvObject, infercnv::run, mean absolute CNV score, 2-SD clipping malignant calls, per-cell and summary tables; no standalone final figure
+D InferCNV	D InferCNV/Script2_infercnv_heatmap.R	included	Extended Data Fig. S3a right two-panel inferCNV heatmap regenerated with infercnv::plot_cnv from v5/v6 run.final objects
+D InferCNV	D InferCNV/Script3_cnv_summary_figures.R	included	Fig. 3b/3c and S3e (consistent); base plots for Fig. 3a and S3d (descriptive means +/- SD, no significance brackets whereas displayed panels have them)
+E CytoTRACE2	E CytoTRACE2/Cytotrace2.R	included	CytoTRACE2 scores per platform plus stage-stratified violin plots with pairwise Wilcoxon/BH brackets (S3g/S3h consistent; S3f partially consistent); score UMAPs and zoom-ins not in final figures
+F Trajectory	F Trajectory/Script1_monocle2.R	included	Monocle2 DDRTree ordering, sm.ns spline testing, 20-bin trend, ward.D2 modules with GO-BP, BEAM across branch points with GO-BP; corresponds to Fig. 3e/3f/3g
+F Trajectory	F Trajectory/Script2_slingshot.R	included	Slingshot lineage inference on integrated UMAP with corner-dot removal, fixed palette, multi-curve pseudotime and Fig. 3d celltype + black lineage curves
+G CellChat_NicheNet	G CellChat_NicheNet/Script1_cellchat.R	included	Stage-wise CellChat on MAST + epithelial subtypes (Secreted Signaling DB, triMean, CellChat default 100 permutations, integrated/scRNA/snRNA), circle and heatmap plots; no standalone final figure
+G CellChat_NicheNet	G CellChat_NicheNet/Script2_nichenet.R	included	Bidirectional NicheNet MAST x KRT17 with directional-up genesets, ligand activity, receptor activity, target links and LR heatmaps; no standalone final figure
+README	README.md	included	Shared batch definition, module descriptions, figure-to-code correspondence summary and explicit list of panels without code
