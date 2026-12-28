@@ -83,6 +83,9 @@ computed with mixed batch definitions and `batch: Datasets_type`.
 - `Script1_cellchat.R`: stage-wise CellChat networks (Normal/SG/CAG/IM/EGC/AGC, excluding adjacent normal mucosa) on MAST and epithelial subtypes (`celltype_L2`), using the Secreted Signaling subset of `CellChatDB.human`, `type = "triMean"` with the CellChat default 100 permutations (`CELLCHAT_NBOOT` overrides), aggregated across integrated/scRNA/snRNA platform sets, with circle and heatmap network plots (Jin et al., Nat Commun 2021). No standalone panel in the final figures; Fig. 2e and Extended Data Fig. S2 are spatial-transcriptomics maps.
 - `Script2_nichenet.R`: bidirectional NicheNet ligand-activity analysis between the five MAST subtypes and `KRT17_cancer cells` across IM/EGC/AGC, using directional-up cross-stage genesets (10% detection, >=1 or >=0.5 expression gain), `aupr_corrected` ligand ranking, ligand-target and receptor-activity tables, plus ligand-receptor prior heatmaps, ligand-activity barplots and ligand-target heatmaps (Browaeys et al., Nat Methods 2020). No standalone panel in the final figures.
 
+### H Spatial_RCTD
+- `Script1_spatial_rctd.R`: RCTD spatial deconvolution (Cable et al., Nat Biotechnol 2022) of 10x Visium data using the annotated scRNA-seq object as reference (`Reference`, `n_max_cells = 2000`, `min_UMI = 500`; `create.RCTD` with `max_cores = 8`, `gene_cutoff = 0.000125`, `fc_cutoff = 0.5`). Runs `doublet` and/or `full` mode, exports per-spot cell-type calls (`_spot_celltype.xls`) and normalized cell-type weights (`_weight_proportion.xls`), with spatial cell-type maps, per-cell-type weight plots and a cell-type weight pie chart; optional marker spatial plots. Final-figure correspondence is not specified here. Input paths are CLI arguments and the `SpatialPlot_v5.R` helper is given via `SPATIAL_PLOT_SCRIPT`.
+
 ## Figure-to-code correspondence summary
 
 Panels with **no corresponding script** in this directory:
