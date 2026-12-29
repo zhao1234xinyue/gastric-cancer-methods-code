@@ -13,6 +13,9 @@
 #     rank-sum tests; BH correction across cell subtypes within each stage pair;
 #     q < 0.05 considered significant
 #   - Fisher's exact test kept as a sensitivity analysis only (not in BH)
+#   - error bars: mean +/- SD (sample-level SD, not SEM); individual samples
+#     are overlaid as points. SD is used because the panels show biological
+#     variability between samples and stage sample sizes are unbalanced.
 # Environment: R, dplyr, tidyr, ggplot2.
 
 suppressPackageStartupMessages({
@@ -201,6 +204,12 @@ make_brackets <- function(br, df_sub, ymax_ref, stages) {
   list(seg = do.call(rbind, seg_all), txt = do.call(rbind, txt_all))
 }
 
+mean_sd <- function(x) {
+  m <- mean(x, na.rm = TRUE)
+  s <- stats::sd(x, na.rm = TRUE)
+  data.frame(y = m, ymin = m - s, ymax = m + s)
+}
+
 plot_platform <- function(plat, long, pw_all) {
   stages <- stages_by_platform[[plat]]
   for (gname in names(groups)) {
@@ -210,22 +219,22 @@ plot_platform <- function(plat, long, pw_all) {
       mutate(celltype = factor(celltype, levels = types),
              stage = factor(as.character(stage), levels = stages))
     summ <- df_sub %>% group_by(celltype, stage) %>%
-      summarise(n = n(), mean = mean(pct), se = sd(pct) / sqrt(n()), .groups = "drop")
+      summarise(n = n(), mean = mean(pct), sd = stats::sd(pct), .groups = "drop")
     sig_df <- pw_all %>% filter(dataset == plat, group == gname, celltype %in% types, sig != "")
-    ymax_ref <- max(summ$mean + summ$se, na.rm = TRUE)
+    ymax_ref <- max(summ$mean + summ$sd, na.rm = TRUE)
     bk <- make_brackets(sig_df, df_sub, ymax_ref, stages)
     df_pts <- if (nrow(sig_df))
       df_sub %>% filter(!(celltype %in% unique(sig_df$celltype) & pct > ymax_ref)) else df_sub
     p <- ggplot(df_sub, aes(x = celltype, y = pct, fill = stage)) +
       stat_summary(fun = mean, geom = "bar", position = position_dodge(dodge_w), width = bar_w) +
-      stat_summary(fun.data = mean_se, geom = "errorbar", position = position_dodge(dodge_w),
+      stat_summary(fun.data = mean_sd, geom = "errorbar", position = position_dodge(dodge_w),
                    width = 0.18, linewidth = 0.4) +
       geom_point(data = df_pts, position = position_jitterdodge(jitter.width = 0.15, dodge.width = dodge_w),
                  size = 0.6, alpha = 0.5, color = "#444444") +
       scale_fill_manual(values = stage_cols, drop = FALSE) +
       scale_y_continuous(expand = expansion(mult = c(0.02, 0.15))) +
       labs(x = NULL, y = "Percentage (%)", title = paste0(gname, " — ", plat),
-           subtitle = "Sample-level Wilcoxon with BH q (after 999-permutation Kruskal-Wallis): * q<0.05, ** q<0.01, *** q<0.001",
+           subtitle = "Sample-level Wilcoxon with BH q (after 999-permutation Kruskal-Wallis): * q<0.05, ** q<0.01, *** q<0.001; error bars: mean +/- SD",
            fill = NULL) +
       theme_bw(base_size = 11) +
       theme(axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1),
