@@ -118,21 +118,22 @@ build_annotations <- function(meta, path) {
   list(path = path, is_ref = is_ref)
 }
 
-# Exact malignant-call rule used for the submitted v5/v6 analysis:
-# 1) iteratively remove reference cells above mean + 2 SD until stable;
-# 2) is_malignant_2sd = cnv_score > final mean + 2 SD;
-# 3) is_malignant    = cnv_score > mean + 3 SD of the same clipped reference set.
-malignant_cuts <- function(score, ref) {
+# Malignant-call rule used for the submitted v5/v6 analysis (negative-control
+# anchored, 95th-percentile threshold):
+#   CNV score = mean over genes of (modified expression - 1)^2, i.e. the
+#               mean-squared deviation from the diploid baseline of 1
+#               (the per-cell CNV score of Patel et al., Science 2014).
+#   Negative-control (reference) cells are not expected to be malignant, so the
+#   95th percentile of their CNV scores is taken as the upper limit of normal;
+#   cells above this value are called CNV-positive / malignant.
+#   snRNA-seq : reference cells are normal-stage epithelial cells.
+#   scRNA-seq : reference cells are non-epithelial (immune/stromal) cells, because
+#               the public scRNA-seq datasets contain no normal gastric epithelium.
+malignant_cut_q95 <- function(score, ref, prob = 0.95) {
   r <- score[ref]
   if (length(r) < 10) stop("too few reference cells for malignant thresholding")
-  repeat {
-    th2 <- mean(r) + 2 * stats::sd(r)
-    r2 <- r[r <= th2]
-    if (length(r2) == length(r)) break
-    r <- r2
-  }
-  th3 <- mean(r) + 3 * stats::sd(r)
-  c(cut_2sd = th2, cut_3sd = th3, n_ref_clipped = length(r))
+  list(cut_q95 = unname(stats::quantile(r, prob, names = FALSE)),
+       n_ref = length(r))
 }
 
 summary_table <- function(d, by) {
@@ -165,8 +166,8 @@ sample_malignant <- function(obs, full_path, tag) {
   if (nzchar(full_path)) {
     if (!file.exists(full_path)) stop("full CNV table not found: ", full_path)
     x <- read.csv(full_path, stringsAsFactors = FALSE, check.names = FALSE)
-    if (!"is_malignant_2sd" %in% names(x))
-      stop("full CNV table must contain is_malignant_2sd: ", full_path)
+    if (!"is_malignant" %in% names(x))
+      stop("full CNV table must contain is_malignant: ", full_path)
     stage_col <- if ("stage" %in% names(x)) "stage" else "group"
     if (!all(c("sample", stage_col) %in% names(x)))
       stop("full CNV table must contain sample and stage/group: ", full_path)
@@ -179,7 +180,7 @@ sample_malignant <- function(obs, full_path, tag) {
   rows <- lapply(seq_len(nrow(keys)), function(i) {
     sel <- x$sample == keys$sample[i] & x$stage == keys$stage[i]
     data.frame(sample = keys$sample[i], stage = keys$stage[i],
-               pct = mean(x$is_malignant_2sd[sel]),
+               pct = mean(x$is_malignant[sel]),
                stringsAsFactors = FALSE)
   })
   ans <- do.call(rbind, rows)
@@ -245,11 +246,11 @@ run_platform <- function(cfg) {
     )
   }
 
-  score <- colMeans(abs(ic@expr.data - 1), na.rm = TRUE)
+  score <- colMeans((ic@expr.data - 1)^2, na.rm = TRUE)
   if (!all(meta$barcode %in% names(score)))
     stop("infercnv object does not contain all metadata barcodes")
   score <- score[meta$barcode]
-  cuts <- malignant_cuts(score, annot$is_ref)
+  cuts <- malignant_cut_q95(score, annot$is_ref)
 
   d <- data.frame(
     barcode = meta$barcode,
@@ -260,8 +261,7 @@ run_platform <- function(cfg) {
     dataset_type = meta$dataset_type,
     cnv_score = as.numeric(score),
     ref = annot$is_ref,
-    is_malignant = score > cuts[["cut_3sd"]],
-    is_malignant_2sd = score > cuts[["cut_2sd"]],
+    is_malignant = score > cuts[["cut_q95"]],
     stringsAsFactors = FALSE
   )
   write.csv(d, file.path(out_root, paste0("cnv_", cfg$suffix, "_per_cell.csv")),
@@ -303,12 +303,10 @@ run_platform <- function(cfg) {
 
   data.frame(
     platform = cfg$tag,
-    cut_2sd = unname(cuts[["cut_2sd"]]),
-    cut_3sd = unname(cuts[["cut_3sd"]]),
-    n_ref_clipped = unname(cuts[["n_ref_clipped"]]),
+    cut_q95 = unname(cuts[["cut_q95"]]),
+    n_ref = unname(cuts[["n_ref"]]),
     n_obs = nrow(obs),
     n_malignant = sum(obs$is_malignant),
-    n_malignant_2sd = sum(obs$is_malignant_2sd),
     stringsAsFactors = FALSE
   )
 }

@@ -17,7 +17,7 @@
 #
 # Environment variables
 #   CNV_SC_CSV      scRNA per-cell table  (barcode, celltype_L2, group, sample,
-#                   dataset_type, cnv_score, ref, is_malignant, is_malignant_2sd)
+#                   dataset_type, cnv_score, ref, is_malignant)
 #   CNV_SN_CSV      snRNA per-cell table, same columns
 #   CNV_SC_SUMMARY  scRNA subtype x stage table (celltype_L2, group, n_cells,
 #                   n_mal, pct_mal, mean_cnv)
@@ -31,7 +31,8 @@
 #                   mislabelled IM in the original tables). Set to empty to skip.
 #   CNV_OUT         output directory (default cnv_figures_out)
 #   CNV_POS_COL     per-cell column used as the CNV-positive call
-#                   (default is_malignant_2sd; set is_malignant for the strict call)
+#                   (default is_malignant: CNV score above the 95th percentile of
+#                   the negative-control reference cells)
 #   CNV_MIN_CELLS   samples with fewer cells are dropped from the per-sample
 #                   plots (default 0 = keep all)
 
@@ -48,7 +49,7 @@ sc_malig <- Sys.getenv("CNV_SC_MALIG", "")
 sn_malig <- Sys.getenv("CNV_SN_MALIG", "")
 malig_fix <- Sys.getenv("CNV_MALIG_FIX", "X1901048=SG")
 out_dir <- Sys.getenv("CNV_OUT", "cnv_figures_out")
-pos_col <- Sys.getenv("CNV_POS_COL", "is_malignant_2sd")
+pos_col <- Sys.getenv("CNV_POS_COL", "is_malignant")
 min_cells <- as.integer(Sys.getenv("CNV_MIN_CELLS", "0"))
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 

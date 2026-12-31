@@ -130,7 +130,7 @@ for (plat in platforms) {
   ic <- infercnv::run(ic, cutoff = 0.1, out_dir = plat_out,
                       cluster_by_groups = TRUE, denoise = TRUE, HMM = TRUE,
                       analysis_mode = "subclusters", num_threads = 20, no_plot = FALSE)
-  burden <- colMeans(abs(ic@expr.data - 1))
+  burden <- colMeans((ic@expr.data - 1)^2)
   res <- data.frame(barcode = sub("^[RT]_", "", colnames(ic@expr.data)),
                     group = annot$group,
                     is_reference = grepl("^R_", colnames(ic@expr.data)),
@@ -145,6 +145,7 @@ for (plat in platforms) {
   f <- file.path(infercnv_out, paste0("cnv_burden_", plat, ".csv"))
   if (!file.exists(f)) next
   d <- read.csv(f, stringsAsFactors = FALSE)
+  # Negative-control cells (reference lineages) set the upper limit of normal:/n  # their 95th-percentile CNV score; cells above it are called CNV-positive.
   threshold <- quantile(d$cnv_burden[d$is_reference], 0.95)
   d$cnv_positive <- d$cnv_burden > threshold
   write.csv(d, file.path(infercnv_out, paste0("cnv_burden_", plat, "_called.csv")),
