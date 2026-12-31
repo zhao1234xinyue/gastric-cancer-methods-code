@@ -18,7 +18,7 @@ os.makedirs(OUT, exist_ok=True)
 MARKERS = {
     "GMC": ["PGC","LIPF", "LYZ", "REG1A","MUC6"],
     "PMC": ["GKN1", "TFF1","GKN2","PSCA","MUC5AC"],
-    "Enteroendocrine": ["GAST", "SST", "CHRL", "CHGA","PCSK1N"],
+    "Enteroendocrine": ["GAST", "SST", "GHRL", "CHGA","PCSK1N"],
     "PC": ["HIST1H4C", "MKI67", "STMN1", "CENPF","TOP2A"],
     "Cancer cell": ["FABP1", "PHGR1", "RBP2", "REG4","FABP2"],
     "T cell": ["CD3D", "CD2", "IL7R", "CCL5","TRBC2"],

@@ -87,9 +87,10 @@ BATCH_KEY = COMBINED_BATCH_KEY
 BATCH_KEY2 = COMBINED_BATCH_KEY
 BENCH_BATCH_KEY = os.environ.get("BATCH_KEY", COMBINED_BATCH_KEY)
 BENCH_BATCH_LABEL = os.environ.get("BENCH_BATCH_LABEL", "orig.ident x Datasets_type")
-# Reference fine-grained annotation used ONLY for scIB biological-conservation
-# scoring and UMAP colouring; never as an scVI/scANVI training input.
-EVAL_LABEL_KEY = "celltype_L2"
+# Reference annotation used ONLY for scIB biological-conservation scoring and
+# UMAP colouring; never as an scVI/scANVI training input. It is the curated
+# major cell-type annotation (Methods), i.e. the Stage-1 major-subtype labels.
+EVAL_LABEL_KEY = os.environ.get("EVAL_LABEL_KEY", "celltype_major_scVI")
 # Stage-1 major-subtype labels produced by C/Script1_clustering_annotation.py.
 # scANVI is supervised only by these major-subtype labels, and celltype_L2 is
 # generated afterwards by iterative scANVI-based subclustering and manual curation.

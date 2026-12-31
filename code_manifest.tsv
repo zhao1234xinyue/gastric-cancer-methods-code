@@ -1,7 +1,8 @@
 ﻿module	local_path	status	note
+A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/snRNA_sample_stage.tsv	included	Sample manifest of the 18 snRNA-seq samples and their disease stage (three samples per stage); X1901048 is SG/NAG and is applied via COMP_STAGE_FIX/CNV_STAGE_FIX
 A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/qc_and_doublet.R	included	QC thresholds and per-sample scDblFinder doublet removal; no standalone final figure
 A QC_and_DoubletRemoval	A QC_and_DoubletRemoval/decontx.R	included	Per-sample ambient RNA removal with decontX; no standalone final figure
-B Integration_Benchmark	B Integration_Benchmark/integration_benchmark.py	included	Seven-method benchmark under one shared batch key _batch_combined = orig.ident_Datasets_type; scib_metrics.Benchmarker, celltype_L2 as biological-conservation reference, BBKNN graph -> 50-D Laplacian eigenmaps, one-shot barcode alignment; corresponds to Extended Data Fig. S1b (to be regenerated)
+B Integration_Benchmark	B Integration_Benchmark/integration_benchmark.py	included	Seven-method benchmark under one shared batch key _batch_combined = orig.ident_Datasets_type; scib_metrics.Benchmarker, major cell-type labels (celltype_major_scVI) as biological-conservation reference, BBKNN graph -> 50-D Laplacian eigenmaps, one-shot barcode alignment; corresponds to Extended Data Fig. S1b (to be regenerated)
 B Integration_Benchmark	B Integration_Benchmark/seurat_rpca.R	included	Seurat v5 RPCA embedding on shared batch_combined (orig.ident x Datasets_type); supplies RPCA row of Extended Data Fig. S1b
 B Integration_Benchmark	B Integration_Benchmark/fastmnn.R	included	FastMNN embedding on shared batch_combined (orig.ident x Datasets_type); supplies FastMNN row of Extended Data Fig. S1b
 B Integration_Benchmark	B Integration_Benchmark/scanvi.py	included	Stage 2 scANVI initialized from scVI and supervised by Stage-1 major-subtype labels; inherits shared _batch_combined batch setup; no standalone final figure

@@ -31,7 +31,10 @@ pair_file    <- Sys.getenv("COMP_PAIRWISE_OUT", "pairwise_composition.csv")
 global_file  <- Sys.getenv("COMP_GLOBAL_OUT", "global_composition_kw.csv")
 out_dir      <- Sys.getenv("COMP_PLOT_OUT", "composition_plots")
 platforms    <- strsplit(Sys.getenv("PLATFORMS", "scRNA,snRNA"), ",")[[1]]
-stage_fix    <- Sys.getenv("COMP_STAGE_FIX", "")
+# Default stage correction: snRNA-seq sample X1901048 is a superficial-gastritis
+# (SG/NAG) sample (see A QC_and_DoubletRemoval/snRNA_sample_stage.tsv), so that
+# each snRNA-seq stage contributes exactly three samples as described in Methods.
+stage_fix    <- Sys.getenv("COMP_STAGE_FIX", "X1901048=SG")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 sc_stages <- c("SG", "CAG", "IM", "EGC", "AGC")
